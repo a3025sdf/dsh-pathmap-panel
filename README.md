@@ -28,6 +28,8 @@
 
 ## 安装
 
+前置：先装好 `dsh-pathmap` 并让它能跑。这个插件只是它的面板，单独装没有意义。
+
 1. `git clone https://github.com/a3025sdf/dsh-pathmap-panel.git`（配了 SSH key 的可以用 `git@github.com:a3025sdf/dsh-pathmap-panel.git`）
 2. 在 profile（`~/.dsh/profiles/<名字>/`）的 `package.json` 里加一行：
    `"dsh-pathmap-panel": "link:<clone 下来的绝对路径>"`（Windows 路径里的反斜杠要么写成 `\\`，要么直接用 `/`）
