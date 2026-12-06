@@ -74,3 +74,5 @@ MIT，见 [LICENSE](LICENSE)。
 ## 作者
 
 洛雪曦（笔名）。代码由 DSH 编写，我根本没读。
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
