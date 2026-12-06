@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Path map approvals",
+    "description": "Lists governance writes blocked by the path map gate and lets the owner approve one write, allow the whole directory, or reject it."
+  }
+}
