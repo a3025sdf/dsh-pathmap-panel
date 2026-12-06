@@ -2,11 +2,13 @@
 
 > **English**: A small add-on to `dsh-pathmap` that moves its write approvals into the settings page. **Experimental and less tested than dsh-pathmap itself** — read the code, or have your AI read it, before using.
 
+> **注意**：这份 README 我让 DSH 审过两次，仍然不一定可靠。**以代码为准。**
+
 ## 这是什么
 
-这是 `dsh-pathmap` 写入授权部分的附属插件。
+这是 `dsh-pathmap` 写入授权部分的附属插件，用于图形化审批，虽然这个图形化也很粗糙，审批也很粗糙。
 
-我喜欢把权限开满，只让少数路径不能被碰——这就是它存在的原因。某天晚上，我大概还让 DSH 借鉴了 DSH 自己那套审批做法，总之，做出来了这个。
+我喜欢把权限开满，只让少数路径不能被碰——这就是它存在的原因。某天晚上，我大概还让 DSH 借鉴了 DSH 自己那套审批做法，总之，我让 DSH 在 pathmap 的闸门边界的基础上整出来了一个极为粗糙的图形化，但是显然这比点设置方便一点，所以就这么用了。
 
 必须说清楚：**这玩意的可靠性比 pathmap 还差**。请先审代码，或者让你的 AI 审代码，再用。（尽管我猜这不是一个充分有用的插件）
 
