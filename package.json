@@ -26,7 +26,16 @@
     "pathmap",
     "governance"
   ],
+  "author": "洛雪曦 <2638430990@qq.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/a3025sdf/dsh-pathmap-panel.git"
+  },
+  "homepage": "https://github.com/a3025sdf/dsh-pathmap-panel#readme",
+  "bugs": {
+    "url": "https://github.com/a3025sdf/dsh-pathmap-panel/issues"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
