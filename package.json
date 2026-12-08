@@ -1,6 +1,6 @@
 {
   "name": "dsh-pathmap-panel",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Governance write approvals for dsh-pathmap — a settings page listing blocked writes with approve-once / always-allow / reject. Experimental.",
   "main": "index.js",

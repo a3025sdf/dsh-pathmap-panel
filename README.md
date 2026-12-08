@@ -6,7 +6,7 @@
 
 ## 这是什么
 
-[`dsh-pathmap`](https://github.com/a3025sdf/dsh-pathmap) 的治理闸门拦下写入之后，agent 载入 `pathmap-governance` 技能并调用 `propose_action`，对话里就会出现一张卡片；卡片上三个作用域按钮，你点一下就是授权。
+[`dsh-pathmap`](https://github.com/a3025sdf/dsh-pathmap) 的治理闸门拦下写入之后，agent 载入 `pathmap-governance` 技能并调用 `propose_action`，对话里就会出现一张卡片；卡片上四个按钮（本会话 / 全局 / 一次 / 不做），你点一下就是授权。
 
 本插件只做一件事：**往官方卡片框架里注册这张卡的主体**。框架、状态、动作通道全部由 `@deepseek-ai/dsh-client-ui-action-cards` 和 `@deepseek-ai/dsh-action-cards` 提供，按钮动作走 `ctx.remote.actionCards.act`——带连接鉴权。
 
@@ -45,6 +45,12 @@
 ## 配置
 
 没有配置项。
+
+## 更新说明（2026-12-08）
+
+我本来只是想要给授权加一个回调。然后鲸鱼告诉我，好像这个插件有什么 web 服务，有可能有点安全性问题。于是我让它修了修，现在似乎依赖官方插件了，大概吧——反正我也看不懂。
+
+结果就是：**两个没鉴权的 HTTP 端点、设置页面板、输入框薄栏全删了**，审批只剩对话里的卡片。顺带说明它拦不住什么——那些限制在 `dsh-pathmap` 的 README 里，简单说：命令行和 `git` 写文件，闸门看不见；它只防手滑。
 
 ## 授权
 
