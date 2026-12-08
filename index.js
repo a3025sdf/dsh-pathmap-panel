@@ -71,8 +71,34 @@ export function apply(ctx, config) {
     }
   };
 
+  /**
+   * 批准后唤醒原来那个会话：agent.followup() 会排一条普通用户消息并驱动一轮，
+   * 模型下一轮就能看到「已批准」并重试那次被拦下的写入。
+   */
+  const notifyApproved = (item, action) => {
+    try {
+      const agents = ctx.get?.('agents');
+      const sessionId = item?.sessionId;
+      if (!agents || !sessionId) return false;
+      const agent = agents.get(sessionId);
+      if (!agent) return false;
+      const text = '【治理授权】' + (action === 'once' ? '一次性' : '长期') + '批准：' + item.govPath + '\n'
+        + '刚才被拦下的写入（' + item.path + '）现在可以重试。';
+      agent.followup({
+        id: 'panel-approve-' + item.id,
+        role: 'user',
+        content: [{ type: 'text', text }],
+        source: { kind: 'user' },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   /** 决定：once=一次性授权，always=长期授权，deny=拒绝并清掉这条 */
   const decide = async (id, action) => {
+    let notified = false;
     const pending = await readJson(pendingFile, { items: [] });
     const items = Array.isArray(pending.items) ? pending.items : [];
     const item = items.find((x) => x.id === id);
@@ -95,13 +121,15 @@ export function apply(ctx, config) {
         : [...grants.grants, grant];
       await writeJson(grantFile, grants);
       await journal({ op: 'panel-approve', action, id: item.id, path: item.path, govPath: item.govPath, grantId: grant.id });
+      notified = notifyApproved(item, action);
+      await journal({ op: 'panel-notify', id: item.id, sessionId: item.sessionId ?? '', notified });
     } else {
       await journal({ op: 'panel-reject', id: item.id, path: item.path, govPath: item.govPath });
     }
 
     const rest = items.filter((x) => x.id !== id);
     await writeJson(pendingFile, { items: rest });
-    return { ok: true, remaining: rest.length };
+    return { ok: true, remaining: rest.length, notified };
   };
 
   const handle = async (req, res) => {
