@@ -126,9 +126,44 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** 治理写入卡片的主体：三个作用域按钮，动作走官方 remote（带鉴权）。 */
+    function GovernanceCardBody(props) {
+      const { proposal, act, summary } = props;
+      const [busy, setBusy] = useState('');
+      const d = (proposal && proposal.details) || {};
+      const run = (verb) => {
+        setBusy(verb);
+        Promise.resolve(act(verb)).finally(() => setBusy(''));
+      };
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 } },
+        summary,
+        h('div', { style: { fontFamily: 'monospace', fontSize: 12, opacity: 0.85, wordBreak: 'break-all' } }, d.path || ''),
+        h('div', { style: { opacity: 0.65, fontSize: 12 } }, '选择授权范围：'),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+          h('button', { style: stylePrimary, disabled: !!busy, title: '只有发起这次写入的会话可以写，永久', onClick: () => run('session') }, '本会话'),
+          h('button', { style: styleBtn, disabled: !!busy, title: '所有会话都可以写，永久', onClick: () => run('global') }, '全局'),
+          h('button', { style: styleBtn, disabled: !!busy, title: '所有会话，10 分钟内有效', onClick: () => run('once') }, '一次'),
+          h('button', { style: styleBtn, disabled: !!busy, title: '不授权，这次写入继续被拦', onClick: () => run('dismiss') }, '不做'),
+        ),
+        busy ? h('div', { style: { opacity: 0.6, fontSize: 12 } }, '处理中…') : null,
+      );
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
+        // 卡片主体：注册进官方的 actionCards 注册表，等那个客户端服务就绪
+        if (typeof ctx.inject === 'function') {
+          ctx.inject(['actionCards'], (inner) => {
+            const registry = inner.actionCards || inner.get?.('actionCards');
+            if (!registry || typeof registry.register !== 'function') return;
+            inner.effect(() => registry.register({
+              action: 'pathmap-governance',
+              locale: 'actionCards',
+              Body: GovernanceCardBody,
+            }), 'pathmap: governance card body');
+          });
+        }
         ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
           id: 'pathmap-approvals',
