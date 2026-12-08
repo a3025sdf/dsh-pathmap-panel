@@ -82,7 +82,8 @@ export function apply(ctx, config) {
       if (!agents || !sessionId) return false;
       const agent = agents.get(sessionId);
       if (!agent) return false;
-      const text = '【治理授权】' + (action === 'once' ? '一次性' : '长期') + '批准：' + item.govPath + '\n'
+      const label = action === 'session' ? '仅本会话长期' : (action === 'once' ? '全局一次性' : '全局长期');
+      const text = '【治理授权】' + label + '批准：' + item.govPath + '\n'
         + '刚才被拦下的写入（' + item.path + '）现在可以重试。';
       agent.followup({
         id: 'panel-approve-' + item.id,
@@ -96,7 +97,7 @@ export function apply(ctx, config) {
     }
   };
 
-  /** 决定：once=一次性授权，always=长期授权，deny=拒绝并清掉这条 */
+  /** 决定：once=全局十分钟，session=仅本会话永久，global/always=全局永久，deny=拒绝并清掉这条 */
   const decide = async (id, action) => {
     let notified = false;
     const pending = await readJson(pendingFile, { items: [] });
@@ -104,23 +105,34 @@ export function apply(ctx, config) {
     const item = items.find((x) => x.id === id);
     if (!item) return { ok: false, error: `没有这条待批记录：${id}` };
 
-    if (action === 'once' || action === 'always') {
+    const scope = action === 'session' ? 'session' : 'global';
+    const approving = action === 'once' || action === 'session' || action === 'global' || action === 'always';
+    if (approving && scope === 'session' && !item.sessionId) {
+      return { ok: false, error: '这条待批记录没有记下发起的会话，无法做会话级授权' };
+    }
+
+    if (approving) {
       const grants = await readJson(grantFile, { version: 1, grants: [] });
       grants.grants = Array.isArray(grants.grants) ? grants.grants : [];
-      const existing = grants.grants.find((g) => g.path === item.govPath);
+      const sameScope = (g) => (g.scope === 'session' ? g.sessionId === item.sessionId : (g.scope ?? 'global') === 'global');
+      const existing = grants.grants.find((g) => g.path === item.govPath && sameScope(g));
+      const oneShot = action === 'once';
+      const label = scope === 'session' ? '仅本会话长期' : (oneShot ? '全局一次性' : '全局长期');
       const grant = {
         id: existing?.id ?? `g-${Date.now().toString(36)}`,
         path: item.govPath,
-        reason: `主人经面板${action === 'once' ? '一次性' : '长期'}授权：${item.path}`,
+        scope,
+        sessionId: scope === 'session' ? String(item.sessionId) : '',
+        reason: `主人经面板${label}授权：${item.path}`,
         createdAt: today(),
-        expiresAt: action === 'once' ? new Date(Date.now() + 10 * 60 * 1000).toISOString() : null,
-        oneShot: action === 'once',
+        expiresAt: oneShot ? new Date(Date.now() + 10 * 60 * 1000).toISOString() : null,
+        oneShot,
       };
       grants.grants = existing
         ? grants.grants.map((g) => (g.id === grant.id ? { ...g, ...grant } : g))
         : [...grants.grants, grant];
       await writeJson(grantFile, grants);
-      await journal({ op: 'panel-approve', action, id: item.id, path: item.path, govPath: item.govPath, grantId: grant.id });
+      await journal({ op: 'panel-approve', action, scope, id: item.id, path: item.path, govPath: item.govPath, grantId: grant.id });
       notified = notifyApproved(item, action);
       await journal({ op: 'panel-notify', id: item.id, sessionId: item.sessionId ?? '', notified });
     } else {

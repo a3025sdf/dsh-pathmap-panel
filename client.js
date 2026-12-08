@@ -83,8 +83,9 @@ window.__ModuleLoader__.load({
           style: { fontFamily: 'monospace', fontSize: 11, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 },
           title: head.path,
         }, head.path),
-        h('button', { style: stylePrimary, disabled: busy === head.id, onClick: () => act(head.id, 'once') }, '批准一次'),
-        h('button', { style: styleBtn, disabled: busy === head.id, onClick: () => act(head.id, 'always') }, '一直允许'),
+        h('button', { style: styleBtn, disabled: busy === head.id, title: '所有会话，10 分钟内有效', onClick: () => act(head.id, 'once') }, '一次'),
+        h('button', { style: stylePrimary, disabled: busy === head.id, title: '只有发起这次写入的会话可以写，永久', onClick: () => act(head.id, 'session') }, '本会话'),
+        h('button', { style: styleBtn, disabled: busy === head.id, title: '所有会话都可以写，永久', onClick: () => act(head.id, 'global') }, '全局'),
         h('button', { style: styleBtn, disabled: busy === head.id, onClick: () => act(head.id, 'deny') }, '拒绝'),
       );
     }
@@ -107,7 +108,7 @@ window.__ModuleLoader__.load({
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 } },
         h('div', { style: { opacity: 0.7, lineHeight: 1.6 } },
-          '被治理闸门挡下的写入会出现在这里，也常驻在输入框下方。批准一次＝该目录放行 10 分钟；一直允许＝永久放行该目录；拒绝＝丢弃这条记录。'),
+          '被治理闸门挡下的写入会出现在这里，也常驻在输入框下方。「一次」＝所有会话可用 10 分钟；「本会话」＝只给发起这次写入的那个会话，长期；「全局」＝所有会话都可以，长期；「拒绝」＝丢弃这条记录（写入仍然被拦）。'),
         error ? h('div', { style: { color: '#d9534f' } }, error) : null,
         items.length === 0
           ? h('div', { style: { opacity: 0.6, padding: '18px 0' } }, '目前没有待批的写入。')
@@ -116,8 +117,9 @@ window.__ModuleLoader__.load({
             h('div', { style: { opacity: 0.65, fontSize: 12, wordBreak: 'break-all' } }, `命中治理规则：${it.govPath}`),
             h('div', { style: { opacity: 0.65, fontSize: 12 } }, `${it.tool} · ${it.at}`),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 2 } },
-              h('button', { style: stylePrimary, disabled: busy === it.id, onClick: () => act(it.id, 'once') }, '批准一次'),
-              h('button', { style: styleBtn, disabled: busy === it.id, onClick: () => act(it.id, 'always') }, '一直允许'),
+              h('button', { style: styleBtn, disabled: busy === it.id, title: '所有会话，10 分钟内有效', onClick: () => act(it.id, 'once') }, '一次'),
+              h('button', { style: stylePrimary, disabled: busy === it.id, title: '只有发起这次写入的会话可以写，永久', onClick: () => act(it.id, 'session') }, '本会话'),
+              h('button', { style: styleBtn, disabled: busy === it.id, title: '所有会话都可以写，永久', onClick: () => act(it.id, 'global') }, '全局'),
               h('button', { style: styleBtn, disabled: busy === it.id, onClick: () => act(it.id, 'deny') }, '拒绝'),
             ),
           )),
